@@ -1,0 +1,18 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r gateway/requirements.txt
+      - run: python scripts/validate_pack.py
+      - run: cd gateway && pytest -q ../tests
+      # TODO step 10: docker compose up -d, migrate + seed, then scripts/smoke_test.py
+  # TODO step 11: build + push image to ghcr.io, then SSH deploy (GUIDE.md Part B)

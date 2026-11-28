@@ -1,0 +1,43 @@
+# Production stack on the droplet. Only Caddy publishes ports.
+# Run from repo root: docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: prism
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: prism
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  mock-alpha:
+    image: python:3.12-slim
+    command: python /app/mock_provider.py --port 9001 --name alpha
+    volumes: ["../scripts/mock_provider.py:/app/mock_provider.py:ro"]
+    restart: unless-stopped
+  mock-beta:
+    image: python:3.12-slim
+    command: python /app/mock_provider.py --port 9002 --name beta
+    volumes: ["../scripts/mock_provider.py:/app/mock_provider.py:ro"]
+    restart: unless-stopped
+  gateway:
+    image: ghcr.io/${GH_OWNER}/prism-gateway:latest
+    env_file: ../.env
+    depends_on: [postgres, redis]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../console/dist:/srv/console:ro
+      - caddy_data:/data
+    depends_on: [gateway]
+    restart: unless-stopped
+volumes:
+  pgdata:
+  caddy_data:

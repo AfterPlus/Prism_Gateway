@@ -1,0 +1,46 @@
+# Local dev stack. `docker compose up -d` starts Postgres(pgvector), Redis and both mock providers.
+# The gateway service is added in step 3 of GUIDE.md (uncomment when gateway/Dockerfile works).
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: prism
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prism}
+      POSTGRES_DB: prism
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prism"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mock-alpha:
+    image: python:3.12-slim
+    command: python /app/mock_provider.py --port 9001 --name alpha
+    volumes: ["./scripts/mock_provider.py:/app/mock_provider.py:ro"]
+    ports: ["9001:9001"]
+
+  mock-beta:
+    image: python:3.12-slim
+    command: python /app/mock_provider.py --port 9002 --name beta
+    volumes: ["./scripts/mock_provider.py:/app/mock_provider.py:ro"]
+    ports: ["9002:9002"]
+
+  # gateway:
+  #   build: ./gateway
+  #   env_file: .env
+  #   depends_on:
+  #     postgres: {condition: service_healthy}
+  #     redis: {condition: service_healthy}
+  #   ports: ["8080:8080"]
+
+volumes:
+  pgdata:

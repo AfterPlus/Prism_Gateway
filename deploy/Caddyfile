@@ -1,0 +1,17 @@
+{$DOMAIN} {
+	encode zstd gzip
+	handle /v1/* {
+		reverse_proxy gateway:8080 {
+			# no buffering: required for SSE streaming
+			flush_interval -1
+		}
+	}
+	handle /admin/* {
+		reverse_proxy gateway:8080
+	}
+	handle {
+		root * /srv/console
+		try_files {path} /index.html
+		file_server
+	}
+}
