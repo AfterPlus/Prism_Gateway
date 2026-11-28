@@ -17,7 +17,7 @@ async def write_log(*, request_id, key_id, requested_model, status, resolved_pro
                          prompt_tokens=prompt_tokens, completion_tokens=completion_tokens, cost_usd=cost,
                          cache=cache, fallback=fallback, route_reason=route_reason, retries=retries,
                          latency_ms=latency_ms))
-        if key_id is not None and status in ("ok", "cache_hit"):
+        if key_id is not None and status in ("ok", "cache_hit", "stream_aborted"):
             month = datetime.now(timezone.utc).strftime("%Y-%m")
             ins = insert(Spend).values(key_id=key_id, month=month, spent=cost, prompt_tokens=prompt_tokens,
                                        completion_tokens=completion_tokens, requests=1)

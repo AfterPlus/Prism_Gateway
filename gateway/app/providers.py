@@ -3,6 +3,16 @@ Tests can swap in a fake with the same complete() signature."""
 import httpx
 
 
+class OpenStream:
+    """An upstream SSE response whose first line has already been read (so failover was still possible)."""
+
+    def __init__(self, response: httpx.Response, lines, first: str):
+        self.response, self.lines, self.first = response, lines, first
+
+    async def aclose(self):
+        await self.response.aclose()
+
+
 class ProviderError(Exception):
     def __init__(self, message, status: int | None = None):
         super().__init__(message)
@@ -24,6 +34,30 @@ class HttpProvider:
             # Never echo provider bodies to callers: they may include secrets.
             raise ProviderError(f"{self.name}: HTTP {r.status_code}", r.status_code)
         return r.json()
+
+    async def open_stream(self, model: str, body: dict) -> OpenStream:
+        """Connect and wait for the first SSE line. Raises ProviderError if that fails (caller may fail over)."""
+        payload = {**body, "model": model, "stream": True,
+                   "stream_options": {**(body.get("stream_options") or {}), "include_usage": True}}
+        req = self.client.build_request("POST", f"{self.base_url}/chat/completions", json=payload,
+                                        headers={"Authorization": f"Bearer {self.api_key}"})
+        try:
+            r = await self.client.send(req, stream=True)
+        except httpx.HTTPError as e:
+            raise ProviderError(f"{self.name}: {type(e).__name__}") from e
+        if r.status_code != 200:
+            await r.aclose()
+            raise ProviderError(f"{self.name}: HTTP {r.status_code}", r.status_code)
+        lines = r.aiter_lines()
+        try:
+            async for line in lines:
+                if line:  # skip leading blank lines
+                    return OpenStream(r, lines, line)
+        except httpx.HTTPError as e:
+            await r.aclose()
+            raise ProviderError(f"{self.name}: {type(e).__name__}") from e
+        await r.aclose()
+        raise ProviderError(f"{self.name}: empty stream")
 
 
 def make_client() -> httpx.AsyncClient:

@@ -1,11 +1,13 @@
 """POST /v1/chat/completions. Pipeline order: key(401) -> allowlist(403) -> [rate limit, budget: step 5]
 -> resolve alias (404) -> [cache: step 7] -> provider call -> cost + log."""
+import asyncio
 import hashlib
+import json
 import time
 import uuid
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import select
 
 from .db import SessionLocal
@@ -57,7 +59,7 @@ async def chat_completions(request: Request):
         if chain is None:
             raise not_found(requested)
         if body.get("stream"):
-            raise PrismError(501, "not_implemented", "Streaming arrives in step 4", "rejected_invalid")
+            return await _stream(reg, client, chain, body, reason, request_id, key_id, requested, t0)
 
         data, served, retries = None, None, 0
         for i, model in enumerate(chain):
@@ -88,3 +90,65 @@ async def chat_completions(request: Request):
         await write_log(request_id=request_id, key_id=key_id, requested_model=requested, status=e.log_status,
                         latency_ms=int((time.perf_counter() - t0) * 1000))
         raise
+
+
+_bg: set = set()  # keeps log-writing tasks alive after a client disconnect
+
+
+async def _stream(reg, client, chain, body, reason, request_id, key_id, requested, t0):
+    """Pass SSE lines straight through. Headers are sent only after the first upstream line arrived,
+    so until then we can still fail over. After that, a failure ends the stream with an error event."""
+    opened, retries = None, 0
+    for i, model in enumerate(chain):
+        pname = reg.provider_for_model(model)
+        base_url, api_key = reg.providers[pname]
+        try:
+            opened = (await HttpProvider(pname, base_url, api_key, client).open_stream(model, body),
+                      pname, model, i > 0)
+            break
+        except ProviderError:
+            retries += 1  # TODO step 6: retry/backoff + circuit breaker
+    if opened is None:
+        raise upstream_error()
+    up, pname, model, fallback = opened
+
+    async def gen():
+        usage, status = None, "ok"
+        try:
+            line = up.first
+            while True:
+                if line.startswith("data: ") and line[6:].strip() != "[DONE]":
+                    try:
+                        obj = json.loads(line[6:])
+                        usage = obj.get("usage") or usage
+                    except ValueError:
+                        pass
+                yield line + "\n"
+                try:
+                    line = await up.lines.__anext__()
+                except StopAsyncIteration:
+                    break
+        except Exception:  # upstream died mid-stream (cannot fail over: tokens already sent)
+            status = "stream_aborted"
+            err = {"error": {"message": "Upstream failed mid-stream", "type": "upstream_error", "code": "upstream_error"}}
+            yield "data: " + json.dumps(err) + "\n\n"
+        finally:
+            if status == "ok" and usage is None:
+                status = "stream_aborted"  # client left before the usage chunk
+            await up.aclose()
+            pt = int((usage or {}).get("prompt_tokens", 0))
+            ct = int((usage or {}).get("completion_tokens", 0))
+            cost = compute_cost(reg.prices, model, pt, ct)
+            task = asyncio.ensure_future(write_log(
+                request_id=request_id, key_id=key_id, requested_model=requested, status=status,
+                resolved_provider=pname, resolved_model=model, prompt_tokens=pt, completion_tokens=ct,
+                cost=cost, cache="miss", fallback=fallback, route_reason=reason, retries=retries,
+                latency_ms=int((time.perf_counter() - t0) * 1000)))
+            _bg.add(task)
+            task.add_done_callback(_bg.discard)
+            await asyncio.shield(task)
+
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={
+        "x-prism-provider": f"{pname}/{model}", "x-prism-cache": "miss",
+        "x-prism-fallback": "true" if fallback else "false", "x-prism-request-id": request_id,
+        "cache-control": "no-cache", "x-accel-buffering": "no"})
