@@ -1,9 +1,8 @@
 ﻿import asyncio
 import random
 
-# Adjust these imports to match your existing project structure.
-# from .providers import HttpProvider, ProviderError
-# from .errors import upstream_error
+from .errors import invalid_request, upstream_error
+from .providers import HttpProvider, ProviderError
 
 
 async def call_with_failover(reg, client, breaker, chain, body):
@@ -11,7 +10,8 @@ async def call_with_failover(reg, client, breaker, chain, body):
 
     max_attempts = retry_cfg["max_attempts"]
     initial_backoff_ms = retry_cfg["initial_backoff_ms"]
-    multiplier = retry_cfg["multiplier"]
+    multiplier = retry_cfg["backoff_multiplier"]
+    retry_count = 0  # total retries across the whole chain
 
     for model_index, model in enumerate(chain):
         provider = reg.provider_for_model(model)
@@ -20,12 +20,12 @@ async def call_with_failover(reg, client, breaker, chain, body):
         if not breaker.allow(provider):
             continue
 
-        retry_count = 0
+        base_url, api_key = reg.providers[provider]
 
         # 2. Retry this model before moving to the next model
         for attempt in range(max_attempts):
             try:
-                data = await HttpProvider(provider, client).complete(
+                data = await HttpProvider(provider, base_url, api_key, client).complete(
                     model, body
                 )
 
@@ -44,8 +44,10 @@ async def call_with_failover(reg, client, breaker, chain, body):
                 status = e.status
 
                 # 4. Non-retryable client error (except rate limiting)
+                # The caller's request is bad: retrying or switching provider won't help,
+                # and it is not the provider's fault, so don't count it on the breaker.
                 if status is not None and 400 <= status < 500 and status != 429:
-                    break
+                    raise invalid_request("The provider rejected the request")
 
                 # Stop if we've exhausted our attempts
                 if attempt + 1 >= max_attempts:

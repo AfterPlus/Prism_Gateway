@@ -6,11 +6,9 @@ import json
 import time
 import uuid
 from decimal import Decimal
-
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import select
-
 from .db import SessionLocal
 from .errors import (PrismError, authentication_error, invalid_request, model_not_allowed,
                      not_found, upstream_error)
@@ -19,6 +17,7 @@ from .models import ApiKey
 from .providers import HttpProvider, ProviderError
 from .registry import compute_cost
 from .reqlog import write_log
+from .failover import call_with_failover
 
 router = APIRouter()
 
@@ -69,20 +68,9 @@ async def chat_completions(request: Request):
             reserved = Decimal(0)  # the stream generator settles it
             return resp
 
-        data, served, retries = None, None, 0
-        for i, model in enumerate(chain):
-            pname = reg.provider_for_model(model)
-            base_url, api_key = reg.providers[pname]
-            try:
-                data = await HttpProvider(pname, base_url, api_key, client).complete(model, body)
-                served = (pname, model, i > 0)
-                break
-            except ProviderError:
-                retries += 1  # TODO step 6: real retry/backoff + circuit breaker
-        if data is None:
-            raise upstream_error()
-
-        pname, model, fallback = served
+        result = await call_with_failover(reg, client, request.app.state.breaker, chain, body)
+        data, pname, model = result["data"], result["provider"], result["model"]
+        fallback, retries = result["fallback"], result["retry_count"]
         usage = data.get("usage") or {}
         pt, ct = int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
         cost = compute_cost(reg.prices, model, pt, ct)

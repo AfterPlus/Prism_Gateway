@@ -10,6 +10,7 @@ from .db import SessionLocal, engine
 from .errors import PrismError, prism_error_handler
 from .providers import make_client
 from .registry import load_registry
+from .breaker import CircuitBreaker
 
 
 @asynccontextmanager
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI):
     app.state.http = make_client()
     app.state.redis = aioredis.from_url(settings.redis_url, decode_responses=True)
     app.state.limiter = register_limiter(app.state.redis)
+    app.state.breaker = CircuitBreaker()
     yield
     await app.state.redis.aclose()
     await app.state.http.aclose()
