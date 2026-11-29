@@ -61,5 +61,5 @@ class HttpProvider:
 
 
 def make_client() -> httpx.AsyncClient:
-    return httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=3.0),
+    return httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=3.0),
                              limits=httpx.Limits(max_connections=200, max_keepalive_connections=50))
