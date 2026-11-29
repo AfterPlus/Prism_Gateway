@@ -28,6 +28,17 @@ def invalid_request(msg):
     return PrismError(400, "invalid_request_error", msg, "rejected_invalid")
 
 
+def rate_limited(limit):
+    return PrismError(429, "rate_limit_exceeded", f"Rate limit of {limit} requests/minute exceeded",
+                      "rejected_rate_limit")
+
+
+def budget_exceeded(budget):
+    return PrismError(402, "budget_exceeded",
+                      f"Monthly budget of ${format(budget.normalize(), 'f')} exhausted for this key",
+                      "rejected_budget")
+
+
 def upstream_error(msg="All providers failed"):
     return PrismError(502, "upstream_error", msg, "upstream_error")
 

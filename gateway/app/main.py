@@ -2,8 +2,10 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-
 from .chat import router as chat_router
+import redis.asyncio as aioredis
+from .config import settings
+from .guards import register_limiter
 from .db import SessionLocal, engine
 from .errors import PrismError, prism_error_handler
 from .providers import make_client
@@ -15,7 +17,10 @@ async def lifespan(app: FastAPI):
     async with SessionLocal() as s:
         app.state.registry = await load_registry(s)
     app.state.http = make_client()
+    app.state.redis = aioredis.from_url(settings.redis_url, decode_responses=True)
+    app.state.limiter = register_limiter(app.state.redis)
     yield
+    await app.state.redis.aclose()
     await app.state.http.aclose()
     await engine.dispose()
 

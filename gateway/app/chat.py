@@ -1,10 +1,11 @@
-"""POST /v1/chat/completions. Pipeline order: key(401) -> allowlist(403) -> [rate limit, budget: step 5]
--> resolve alias (404) -> [cache: step 7] -> provider call -> cost + log."""
+"""POST /v1/chat/completions. Pipeline order: key(401) -> allowlist(403) -> rate limit(429) -> resolve alias(404)
+-> budget reserve(402) -> [cache: step 7] -> provider call -> cost + settle + log."""
 import asyncio
 import hashlib
 import json
 import time
 import uuid
+from decimal import Decimal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -13,6 +14,7 @@ from sqlalchemy import select
 from .db import SessionLocal
 from .errors import (PrismError, authentication_error, invalid_request, model_not_allowed,
                      not_found, upstream_error)
+from .guards import check_rate_limit, ensure_budget, estimate_cost, release_budget
 from .models import ApiKey
 from .providers import HttpProvider, ProviderError
 from .registry import compute_cost
@@ -42,7 +44,7 @@ async def chat_completions(request: Request):
     t0 = time.perf_counter()
     request_id = "req_" + uuid.uuid4().hex[:20]
     reg, client = request.app.state.registry, request.app.state.http
-    key_id, requested = None, None
+    key_id, requested, reserved = None, None, Decimal(0)
     try:
         key = await authenticate(request)
         key_id = key.id
@@ -55,11 +57,17 @@ async def chat_completions(request: Request):
             raise invalid_request("'model' (string) and non-empty 'messages' (array) are required")
         if requested not in key.model_allowlist:
             raise model_not_allowed(requested)
+        await check_rate_limit(request.app.state.limiter, key, request_id)
         chain, reason = reg.resolve(requested)
         if chain is None:
             raise not_found(requested)
+        est = estimate_cost(reg, chain, body)
+        await ensure_budget(key, est)
+        reserved = est
         if body.get("stream"):
-            return await _stream(reg, client, chain, body, reason, request_id, key_id, requested, t0)
+            resp = await _stream(reg, client, chain, body, reason, request_id, key_id, requested, t0, reserved)
+            reserved = Decimal(0)  # the stream generator settles it
+            return resp
 
         data, served, retries = None, None, 0
         for i, model in enumerate(chain):
@@ -81,21 +89,26 @@ async def chat_completions(request: Request):
         await write_log(request_id=request_id, key_id=key_id, requested_model=requested, status="ok",
                         resolved_provider=pname, resolved_model=model, prompt_tokens=pt, completion_tokens=ct,
                         cost=cost, cache="miss", fallback=fallback, route_reason=reason, retries=retries,
-                        latency_ms=int((time.perf_counter() - t0) * 1000))
+                        latency_ms=int((time.perf_counter() - t0) * 1000), reserved=reserved)
+        reserved = Decimal(0)  # settled
         return JSONResponse(data, headers={
             "x-prism-provider": f"{pname}/{model}", "x-prism-cache": "miss",
             "x-prism-fallback": "true" if fallback else "false", "x-prism-cost-usd": fmt_cost(cost),
             "x-prism-request-id": request_id})
     except PrismError as e:
         await write_log(request_id=request_id, key_id=key_id, requested_model=requested, status=e.log_status,
-                        latency_ms=int((time.perf_counter() - t0) * 1000))
+                        latency_ms=int((time.perf_counter() - t0) * 1000), reserved=reserved)
+        raise
+    except Exception:
+        if reserved:
+            await release_budget(key_id, reserved)
         raise
 
 
 _bg: set = set()  # keeps log-writing tasks alive after a client disconnect
 
 
-async def _stream(reg, client, chain, body, reason, request_id, key_id, requested, t0):
+async def _stream(reg, client, chain, body, reason, request_id, key_id, requested, t0, reserved):
     """Pass SSE lines straight through. Headers are sent only after the first upstream line arrived,
     so until then we can still fail over. After that, a failure ends the stream with an error event."""
     opened, retries = None, 0
@@ -143,7 +156,7 @@ async def _stream(reg, client, chain, body, reason, request_id, key_id, requeste
                 request_id=request_id, key_id=key_id, requested_model=requested, status=status,
                 resolved_provider=pname, resolved_model=model, prompt_tokens=pt, completion_tokens=ct,
                 cost=cost, cache="miss", fallback=fallback, route_reason=reason, retries=retries,
-                latency_ms=int((time.perf_counter() - t0) * 1000)))
+                latency_ms=int((time.perf_counter() - t0) * 1000), reserved=reserved))
             _bg.add(task)
             task.add_done_callback(_bg.discard)
             await asyncio.shield(task)
