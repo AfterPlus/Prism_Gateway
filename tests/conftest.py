@@ -69,7 +69,7 @@ async def clean_state(client):
     from sqlalchemy import text
     from app.db import engine
     async with engine.begin() as conn:
-        await conn.execute(text("TRUNCATE spend, request_logs"))
+        await conn.execute(text("TRUNCATE spend, request_logs, cache_entries"))
     await client._transport.app.state.redis.flushdb()
 
 

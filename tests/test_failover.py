@@ -37,7 +37,7 @@ async def test_breaker_opens_after_repeated_failures(client, alpha_down):
     breaker.failures.clear()
     breaker.open_until.clear()
     for _ in range(3):
-        r = await chat(client, "search")
+        r = await chat(client, "research")  # cache is off for this key, so every request reaches the providers
         assert r.status_code == 200
     assert "alpha" in breaker.open_until
 

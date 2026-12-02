@@ -18,6 +18,8 @@ from .providers import HttpProvider, ProviderError
 from .registry import compute_cost
 from .reqlog import write_log
 from .failover import call_with_failover
+from . import cache
+from .embeddings import embed
 
 router = APIRouter()
 
@@ -68,6 +70,21 @@ async def chat_completions(request: Request):
             reserved = Decimal(0)  # the stream generator settles it
             return resp
 
+        vector = None
+        if key.cache_enabled:
+            vector = await embed(cache.prompt_text(body))
+            async with SessionLocal() as s:
+                hit = await cache.lookup(s, key, chain[0], body, vector)
+            if hit is not None:
+                await write_log(request_id=request_id, key_id=key_id, requested_model=requested,
+                                status="cache_hit", resolved_provider="cache", resolved_model=chain[0],
+                                cost=Decimal(0), cache="hit", route_reason=reason,
+                                latency_ms=int((time.perf_counter() - t0) * 1000), reserved=reserved)
+                reserved = Decimal(0)  # settled
+                return JSONResponse(hit, headers={
+                    "x-prism-provider": "cache", "x-prism-cache": "hit", "x-prism-fallback": "false",
+                    "x-prism-cost-usd": "0", "x-prism-request-id": request_id})
+
         result = await call_with_failover(reg, client, request.app.state.breaker, chain, body)
         data, pname, model = result["data"], result["provider"], result["model"]
         fallback, retries = result["fallback"], result["retry_count"]
@@ -79,6 +96,9 @@ async def chat_completions(request: Request):
                         cost=cost, cache="miss", fallback=fallback, route_reason=reason, retries=retries,
                         latency_ms=int((time.perf_counter() - t0) * 1000), reserved=reserved)
         reserved = Decimal(0)  # settled
+        if vector is not None:
+            async with SessionLocal() as s:
+                await cache.store(s, key, chain[0], body, vector, data)
         return JSONResponse(data, headers={
             "x-prism-provider": f"{pname}/{model}", "x-prism-cache": "miss",
             "x-prism-fallback": "true" if fallback else "false", "x-prism-cost-usd": fmt_cost(cost),
