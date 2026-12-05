@@ -19,3 +19,6 @@ class CircuitBreaker:
             self.failures[name] = 0
     def record_success(self, name):
         self.failures[name] = 0
+
+    def state(self, name):
+        return "open" if time.monotonic() < self.open_until.get(name, 0) else "closed"

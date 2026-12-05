@@ -14,6 +14,7 @@ from .errors import PrismError, prism_error_handler
 from .providers import make_client
 from .registry import load_registry
 from .breaker import CircuitBreaker
+from .admin import router as admin_router
 
 
 @asynccontextmanager
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Prism LLM Gateway", lifespan=lifespan)
 app.add_exception_handler(PrismError, prism_error_handler)
 app.include_router(chat_router)
+app.include_router(admin_router)
 
 
 @app.get("/health")
