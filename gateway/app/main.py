@@ -7,6 +7,7 @@ from .chat import router as chat_router
 import redis.asyncio as aioredis
 from .config import settings
 from .embeddings import load_model
+from .routing.classify import load_router
 from .guards import register_limiter
 from .db import SessionLocal, engine
 from .errors import PrismError, prism_error_handler
@@ -24,6 +25,7 @@ async def lifespan(app: FastAPI):
     app.state.limiter = register_limiter(app.state.redis)
     app.state.breaker = CircuitBreaker()
     await asyncio.to_thread(load_model)  # load once at startup, off the event loop
+    await asyncio.to_thread(load_router)
     yield
     await app.state.redis.aclose()
     await app.state.http.aclose()

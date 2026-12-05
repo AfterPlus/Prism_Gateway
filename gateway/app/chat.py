@@ -20,6 +20,7 @@ from .reqlog import write_log
 from .failover import call_with_failover
 from . import cache
 from .embeddings import embed
+from .routing.classify import classify
 
 router = APIRouter()
 
@@ -67,8 +68,6 @@ async def chat_completions(request: Request):
         chain, reason = reg.resolve(resolve_as)
         if requested == "auto":
             reason = auto_reason
-    
-        chain, reason = reg.resolve(requested)
         if chain is None:
             raise not_found(requested)
         est = estimate_cost(reg, chain, body)
