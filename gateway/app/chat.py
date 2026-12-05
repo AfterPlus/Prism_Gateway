@@ -59,6 +59,15 @@ async def chat_completions(request: Request):
         if requested not in key.model_allowlist:
             raise model_not_allowed(requested)
         await check_rate_limit(request.app.state.limiter, key, request_id)
+
+        resolve_as = requested
+        if requested == "auto":
+            tier, p = await classify(cache.prompt_text(body))
+            resolve_as, auto_reason = tier, f"auto: {tier} (p_hard={p:.2f})"
+        chain, reason = reg.resolve(resolve_as)
+        if requested == "auto":
+            reason = auto_reason
+    
         chain, reason = reg.resolve(requested)
         if chain is None:
             raise not_found(requested)

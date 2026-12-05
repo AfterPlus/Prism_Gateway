@@ -9,3 +9,7 @@ node_modules/
 console/dist/
 .pytest_cache/
 *.log
+gateway/app/routing/.idea/encodings.xml
+*.xml
+*.xml
+*.xml
