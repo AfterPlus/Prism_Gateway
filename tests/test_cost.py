@@ -30,6 +30,7 @@ def test_zero_tokens_cost_nothing():
 
 def test_result_is_exact_decimal_not_float():
     # TODO: assert isinstance(compute_cost(PRICES, "alpha-small", 7, 3), Decimal)
+    
     # TODO: pick tokens where float maths would be off (e.g. 1 prompt token on alpha-small = 0.00000015)
     #       and assert the Decimal comes out exactly equal to Decimal("0.00000015")
     ...
