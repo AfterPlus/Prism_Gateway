@@ -4,7 +4,7 @@ An OpenAI-compatible gateway that sits between applications and LLM providers. E
 
 **Stack:** Python 3.12, FastAPI, SQLAlchemy 2 (async) + Alembic, PostgreSQL 16 + pgvector, Redis 7 (Lua), fastembed, scikit-learn, React + Vite + Recharts, Docker Compose.
 
-**Live URL:** _not deployed yet (hosting is Part B of [GUIDE.md](GUIDE.md))_. **Evidence:** every claim below is backed by raw output in [VERIFICATION.md](VERIFICATION.md).
+**Running it:** there is no public deployment (the assignment does not require one); the whole demo runs locally in a few commands, see [Setup](#1-setup). **Evidence:** every claim below is backed by raw output in [VERIFICATION.md](VERIFICATION.md), and CI builds and tests everything on every push.
 
 ---
 
@@ -25,6 +25,8 @@ uvicorn app.main:app --port 8080     # first start downloads the ~130 MB embeddi
 ```
 
 Console (second terminal): `cd console && npm install && npm run dev`, then open <http://localhost:5173> and sign in with `ADMIN_TOKEN` from `.env` (default `change-me-admin-token`; **change it for any real deployment**). `npm run build` writes the static site to `console/dist`.
+
+**Container image (optional).** The gateway also ships as a Docker image: `docker build -f gateway/Dockerfile -t prism-gateway .` (build from the repo root, the image includes `data/`). It bakes in the embedding model so it starts without internet access, runs as a non-root user, and contains no `.env`. `deploy/docker-compose.prod.yml` and `deploy/Caddyfile` describe a single-server deployment with HTTPS; the stack was exercised locally (migrate, seed, smoke test and a failover, all passing) but never on a public server.
 
 Handy targets: `make up | migrate | seed | test | smoke | load | eval-routing`. The mock providers are tiny local servers that imitate two vendors, so no real API key or spend is needed.
 
@@ -154,6 +156,7 @@ The full list, with measurements, is in [VERIFICATION.md](VERIFICATION.md#8-know
 - **`tokens_per_minute` is stored but not enforced**, only requests per minute.
 - **A hanging provider costs 15.8 s** before the fallback answers (3 retries × 5 s timeout).
 - **The circuit breaker is in process memory**, so it resets on restart and is not shared between replicas.
+- **Not deployed publicly.** The Caddy/HTTPS and production compose files have not run on a real server, and the console's built files (`console/dist`) are not yet shipped with it.
 - **Only mock providers are integrated**; latency and cost numbers describe the gateway, not real models. The gateway adds about 31 ms at p50 on this machine.
 - **Only the `research` key may use `auto`** in the demo data.
 
