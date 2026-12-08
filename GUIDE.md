@@ -109,7 +109,7 @@ Derived from `Prism_LLM_Gateway_Build_and_Hosting_Plan.pdf` and the starter repo
 ## Part B: Host on the internet (DigitalOcean)
 
 ### Step 11: Containerise
-1. `gateway/Dockerfile` (provided) is multi-stage and bakes the embedding model in. Build it: `docker build -t prism-gateway gateway`.
+1. `gateway/Dockerfile` is multi-stage, bakes the embedding model in, copies `data/` (seed files) and runs as a non-root user. **Build it from the repo root** (it needs `data/`): `docker build -f gateway/Dockerfile -t prism-gateway .`. A root `.dockerignore` keeps `.env` and everything else out of the image.
 2. Build the console: `cd console && npm ci && npm run build`.
 
 ### Step 12: Create the server

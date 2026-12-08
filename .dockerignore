@@ -1,0 +1,10 @@
+# The build context is the repo root. Send Docker only what the image needs: gateway/ and data/.
+# Everything else (and above all .env, which holds secrets) stays out of the image.
+*
+!gateway
+!data
+gateway/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.idea

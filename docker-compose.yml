@@ -35,7 +35,7 @@ services:
     ports: ["9002:9002"]
 
   # gateway:
-  #   build: ./gateway
+  #   build: {context: ., dockerfile: gateway/Dockerfile}
   #   env_file: .env
   #   depends_on:
   #     postgres: {condition: service_healthy}
