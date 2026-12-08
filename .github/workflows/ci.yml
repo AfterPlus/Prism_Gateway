@@ -1,18 +1,93 @@
 name: ci
+
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The embedding model (~130 MB) is cached between runs instead of downloaded every time.
+  FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: gateway/requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/fastembed
+          key: fastembed-bge-small-en-v1.5
+
       - run: pip install -r gateway/requirements.txt
-      - run: python scripts/validate_pack.py
-      - run: cd gateway && pytest -q ../tests
-      # TODO step 10: docker compose up -d, migrate + seed, then scripts/smoke_test.py
+
+      - name: Validate the data pack
+        run: python scripts/validate_pack.py
+
+      # Unit + integration tests. They start their own Postgres and Redis with testcontainers
+      # (random ports), so they do not collide with the compose stack started below.
+      - name: Tests
+        run: cd gateway && pytest -q ../tests
+
+      # End to end: the real stack from docker-compose.yml, a migrated and seeded database, a running
+      # gateway, and the smoke test against it.
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait postgres redis mock-alpha mock-beta
+
+      - name: Migrate and seed
+        working-directory: gateway
+        run: |
+          alembic upgrade head
+          python -m app.cli seed
+
+      - name: Start the gateway
+        working-directory: gateway
+        run: |
+          nohup uvicorn app.main:app --port 8080 > "$RUNNER_TEMP/gateway.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/health && exit 0
+            sleep 2
+          done
+          echo "gateway did not become healthy"; cat "$RUNNER_TEMP/gateway.log"; exit 1
+
+      - name: Smoke test
+        run: python scripts/smoke_test.py --url http://localhost:8080 --key prism-sk-search-1a2b3c --model fast
+
+      - name: Gateway log (on failure)
+        if: failure()
+        run: cat "$RUNNER_TEMP/gateway.log" || true
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+  console:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - run: npm ci
+      - run: npm run build  # type-checks (tsc -b) and builds the static site
+
   # TODO step 11: build + push image to ghcr.io, then SSH deploy (GUIDE.md Part B)
