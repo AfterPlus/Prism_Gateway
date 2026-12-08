@@ -17,27 +17,26 @@ async def latest_log(client):
 async def test_easy_prompt_routes_to_fast(client):
     r = await chat(client, "research", model="auto", content=EASY)
     assert r.status_code == 200
-    # TODO: assert the x-prism-provider header ends with "alpha-small"  (the fast tier)
-    # TODO: log = await latest_log(client); assert log["route_reason"].startswith("auto: fast")
-    ...
+    assert r.headers["x-prism-provider"].endswith("alpha-small")  # the fast tier
+    log = await latest_log(client)
+    assert log["route_reason"].startswith("auto: fast")
 
 
 async def test_hard_prompt_routes_to_smart(client):
     r = await chat(client, "research", model="auto", content=HARD)
     assert r.status_code == 200
-    # TODO: assert the x-prism-provider header ends with "alpha-large"  (the smart tier)
-    # TODO: log = await latest_log(client); assert log["route_reason"].startswith("auto: smart")
-    ...
+    assert r.headers["x-prism-provider"].endswith("alpha-large")  # the smart tier
+    log = await latest_log(client)
+    assert log["route_reason"].startswith("auto: smart")
 
 
 async def test_route_reason_records_the_probability(client):
     await chat(client, "research", model="auto", content=HARD)
-    # TODO: log = await latest_log(client)
-    # TODO: assert "p_hard=" is in log["route_reason"]  (the grader reads this to see why it routed)
-    ...
+    log = await latest_log(client)
+    assert "p_hard=" in log["route_reason"]  # the grader reads this to see why it routed
 
 
 async def test_key_without_auto_in_allowlist_is_refused(client):
     r = await chat(client, "search", model="auto")
-    # TODO: assert r.status_code == 403 and the error type is "model_not_allowed"
-    ...
+    assert r.status_code == 403
+    assert r.json()["error"]["type"] == "model_not_allowed"

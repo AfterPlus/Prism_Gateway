@@ -65,12 +65,15 @@ async def client():
 
 @pytest_asyncio.fixture(autouse=True)
 async def clean_state(client):
-    """Fresh counters per test: empty spend and logs, flush Redis rate-limit windows."""
+    """Fresh state per test: empty spend, logs and cache, flush Redis rate-limit windows, close all circuits."""
     from sqlalchemy import text
     from app.db import engine
     async with engine.begin() as conn:
         await conn.execute(text("TRUNCATE spend, request_logs, cache_entries"))
     await client._transport.app.state.redis.flushdb()
+    breaker = client._transport.app.state.breaker  # an open circuit from one test must not leak into the next
+    breaker.failures.clear()
+    breaker.open_until.clear()
 
 
 def chat(client, key, content="hello", model="fast", **extra):
