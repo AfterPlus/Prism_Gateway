@@ -25,6 +25,13 @@ services:
   gateway:
     image: ghcr.io/${GH_OWNER}/prism-gateway:latest
     env_file: ../.env
+    # .env holds host-run values (localhost); inside the compose network the services are reached by name.
+    # `environment` wins over `env_file`, so these override the localhost URLs.
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prism:${POSTGRES_PASSWORD}@postgres:5432/prism
+      REDIS_URL: redis://redis:6379/0
+      PROVIDER_ALPHA_URL: http://mock-alpha:9001/v1
+      PROVIDER_BETA_URL: http://mock-beta:9002/v1
     depends_on: [postgres, redis]
     restart: unless-stopped
   caddy:

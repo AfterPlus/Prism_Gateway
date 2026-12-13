@@ -8,3 +8,7 @@ __pycache__/
 node_modules/
 console/dist/
 .pytest_cache/
+*.log
+
+# JetBrains / editor settings
+.idea/

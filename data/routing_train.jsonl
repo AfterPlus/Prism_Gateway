@@ -1,0 +1,159 @@
+{"prompt": "What is the capital of Japan?", "tier": "fast"}
+{"prompt": "Who wrote Pride and Prejudice?", "tier": "fast"}
+{"prompt": "What does CPU stand for?", "tier": "fast"}
+{"prompt": "What is the chemical symbol for gold?", "tier": "fast"}
+{"prompt": "How many days are in a leap year?", "tier": "fast"}
+{"prompt": "What does the acronym API stand for?", "tier": "fast"}
+{"prompt": "Which planet is closest to the sun?", "tier": "fast"}
+{"prompt": "What is the boiling point of water in Celsius?", "tier": "fast"}
+{"prompt": "What does DNS do?", "tier": "fast"}
+{"prompt": "What is the largest ocean on Earth?", "tier": "fast"}
+{"prompt": "Define the word 'ephemeral'.", "tier": "fast"}
+{"prompt": "What does the git command 'git status' do?", "tier": "fast"}
+{"prompt": "What is the file extension for a Python script?", "tier": "fast"}
+{"prompt": "What does JSON stand for?", "tier": "fast"}
+{"prompt": "What does HTTP status code 500 mean?", "tier": "fast"}
+{"prompt": "What year did the Berlin Wall fall?", "tier": "fast"}
+{"prompt": "Who painted the Mona Lisa?", "tier": "fast"}
+{"prompt": "What is the plural of 'cactus'?", "tier": "fast"}
+{"prompt": "What does SQL stand for?", "tier": "fast"}
+{"prompt": "What is the square root of 144?", "tier": "fast"}
+{"prompt": "Convert 5 kilometers to miles.", "tier": "fast"}
+{"prompt": "What is 15% of 200?", "tier": "fast"}
+{"prompt": "How many minutes are in 3.5 hours?", "tier": "fast"}
+{"prompt": "Convert 100 pounds to kilograms.", "tier": "fast"}
+{"prompt": "What is 47 plus 38?", "tier": "fast"}
+{"prompt": "Is 221 a prime number?", "tier": "fast"}
+{"prompt": "Convert 0 degrees Celsius to Fahrenheit.", "tier": "fast"}
+{"prompt": "What is 12 times 13?", "tier": "fast"}
+{"prompt": "Round 3.14159 to two decimal places.", "tier": "fast"}
+{"prompt": "How many seconds are in a day?", "tier": "fast"}
+{"prompt": "Translate 'thank you' to French.", "tier": "fast"}
+{"prompt": "How do you say 'where is the library' in German?", "tier": "fast"}
+{"prompt": "Translate 'see you tomorrow' to Italian.", "tier": "fast"}
+{"prompt": "What is 'cat' in Spanish?", "tier": "fast"}
+{"prompt": "Translate 'I am hungry' to Portuguese.", "tier": "fast"}
+{"prompt": "Write a one-line subject for an email asking to reschedule a meeting.", "tier": "fast"}
+{"prompt": "Give me a short tagline for a coffee shop.", "tier": "fast"}
+{"prompt": "Write a two-sentence thank-you note to a colleague who covered my shift.", "tier": "fast"}
+{"prompt": "Suggest a name for a pet goldfish.", "tier": "fast"}
+{"prompt": "Write a one-line commit message for updating a dependency version.", "tier": "fast"}
+{"prompt": "Write a short birthday message for my aunt.", "tier": "fast"}
+{"prompt": "Give me a catchy title for a blog post about houseplants.", "tier": "fast"}
+{"prompt": "Write a polite one-sentence out-of-office reply.", "tier": "fast"}
+{"prompt": "Write a haiku about rain.", "tier": "fast"}
+{"prompt": "Write a one-line description for a to-do list app.", "tier": "fast"}
+{"prompt": "Extract the phone number from this text: 'Call the office at 555-0142 before noon.'", "tier": "fast"}
+{"prompt": "List the days of the week in alphabetical order.", "tier": "fast"}
+{"prompt": "Convert this to uppercase: 'release notes for version two'.", "tier": "fast"}
+{"prompt": "Fix the typo in this sentence: 'The meeting is scheduled for tomorow.'", "tier": "fast"}
+{"prompt": "Put these words in alphabetical order: pear, apple, mango, banana.", "tier": "fast"}
+{"prompt": "Extract the date from this text: 'The invoice was issued on 14 March 2026 and is due in 30 days.'", "tier": "fast"}
+{"prompt": "Turn this into a bulleted list: eggs, milk, bread, butter.", "tier": "fast"}
+{"prompt": "What is the first word in this sentence: 'Please restart the router and try again'?", "tier": "fast"}
+{"prompt": "Capitalize the first letter of each word: 'quarterly planning notes'.", "tier": "fast"}
+{"prompt": "Count the words in this sentence: 'The quick brown fox jumps over the lazy dog.'", "tier": "fast"}
+{"prompt": "Is Python a compiled or interpreted language?", "tier": "fast"}
+{"prompt": "Is a tomato a fruit or a vegetable?", "tier": "fast"}
+{"prompt": "How do I print a line of text in Python?", "tier": "fast"}
+{"prompt": "How do I create a new branch in git?", "tier": "fast"}
+{"prompt": "Is the Earth round?", "tier": "fast"}
+{"prompt": "How do I comment out a line in JavaScript?", "tier": "fast"}
+{"prompt": "What is the keyboard shortcut for copy on Windows?", "tier": "fast"}
+{"prompt": "How do I list files in a folder using the terminal?", "tier": "fast"}
+{"prompt": "Does HTML stand for HyperText Markup Language?", "tier": "fast"}
+{"prompt": "Is February the shortest month?", "tier": "fast"}
+{"prompt": "Here is our meeting agenda for Thursday: 9:00 welcome and introductions, 9:15 review of last sprint's action items, 9:45 demo of the new onboarding flow, 10:30 coffee break, 10:45 discussion of Q4 hiring plans, 11:30 budget questions, 12:00 lunch, 13:00 retrospective, 14:00 planning for next sprint, 15:00 wrap-up. What time is lunch?", "tier": "fast"}
+{"prompt": "Please read the following product description and tell me the color of the item. 'The Alder desk lamp is a slim, adjustable lamp with a matte green finish, a weighted base, a touch dimmer and three brightness levels. It ships with a six-foot cable and a warm-white LED bulb rated for twenty thousand hours. Available in the United States and Canada only.'", "tier": "fast"}
+{"prompt": "Below is a shopping list: 2 apples, 1 loaf of bread, 3 tomatoes, 1 bottle of olive oil, 2 cans of beans, 1 bag of rice, 6 eggs, 1 block of cheese, 1 jar of jam, 4 bananas, 1 carton of milk, 1 bag of coffee. How many eggs are on the list?", "tier": "fast"}
+{"prompt": "Here is a paragraph from our handbook: 'Employees accrue paid leave monthly. Leave requests should be submitted through the HR portal at least two weeks in advance except in cases of illness. Managers will approve or decline requests within three working days. Unused leave may be carried over up to five days into the next calendar year.' Within how many working days will managers respond?", "tier": "fast"}
+{"prompt": "Below is a customer message. 'Hi team, I placed order 48213 last Tuesday and it still has not arrived. The tracking page shows it left the warehouse on the 9th and nothing since then. I am not angry, just curious about the status. Thanks, Marcus.' What is the order number?", "tier": "fast"}
+{"prompt": "The following is a short bio. 'Dr. Elena Ruiz is a marine biologist based in Lisbon. She earned her doctorate in 2011, has published over forty papers on coral resilience, leads a team of eight researchers, and teaches a graduate seminar each autumn.' What city is she based in?", "tier": "fast"}
+{"prompt": "Here is a changelog entry: 'v2.4.1 - fixed a crash when opening empty files, improved startup time by 8 percent, updated the Spanish translations, removed a deprecated menu item, and bumped the bundled font to the latest release.' Which version number is this?", "tier": "fast"}
+{"prompt": "Read this recipe note and tell me how long to bake. 'Preheat the oven to 180 degrees. Mix the flour, sugar and butter until crumbly, then fold in the berries gently. Pour into a greased tin and bake for 35 minutes until golden. Let it cool for ten minutes before slicing.'", "tier": "fast"}
+{"prompt": "Rewrite this sentence to be shorter without changing its meaning: 'At this point in time, we are currently in the process of reviewing all of the applications that we have received.'", "tier": "fast"}
+{"prompt": "Summarize in one sentence: 'The city council met on Monday evening and voted five to two to approve the new bike lane on Harbor Street, citing safety data from the last two years, though several residents expressed concern about reduced parking.'", "tier": "fast"}
+{"prompt": "What is the opposite of 'generous'?", "tier": "fast"}
+{"prompt": "Name three primary colors.", "tier": "fast"}
+{"prompt": "What is the abbreviation for 'for example'?", "tier": "fast"}
+{"prompt": "How many continents are there?", "tier": "fast"}
+{"prompt": "What does RAM stand for?", "tier": "fast"}
+{"prompt": "Spell 'necessary' backwards.", "tier": "fast"}
+{"prompt": "What is the past tense of 'swim'?", "tier": "fast"}
+{"prompt": "Name the four seasons.", "tier": "fast"}
+{"prompt": "What is a synonym for 'quick'?", "tier": "fast"}
+{"prompt": "How many legs does a spider have?", "tier": "fast"}
+{"prompt": "Prove that there are infinitely many prime numbers.", "tier": "smart"}
+{"prompt": "Prove that the sum of the first n odd numbers equals n squared.", "tier": "smart"}
+{"prompt": "Prove by induction that 2^n is greater than n for every integer n of at least 1.", "tier": "smart"}
+{"prompt": "Show that the harmonic series diverges.", "tier": "smart"}
+{"prompt": "Prove or disprove: every continuous function on a closed interval is uniformly continuous.", "tier": "smart"}
+{"prompt": "Derive the closed form of the Fibonacci sequence using the characteristic equation.", "tier": "smart"}
+{"prompt": "Explain why the halting problem is undecidable, with a proof sketch.", "tier": "smart"}
+{"prompt": "Prove that a graph with n vertices and n minus one edges that is connected must be a tree.", "tier": "smart"}
+{"prompt": "Find all integer solutions to x squared minus 5 y squared equals 1 and explain the method.", "tier": "smart"}
+{"prompt": "Prove that the number of subsets of an n-element set is 2 to the power n.", "tier": "smart"}
+{"prompt": "Explain why you cannot trisect an arbitrary angle with compass and straightedge.", "tier": "smart"}
+{"prompt": "Prove that the rank of a matrix equals the rank of its transpose.", "tier": "smart"}
+{"prompt": "Estimate how many tennis balls fit in a school bus. Show your reasoning step by step.", "tier": "smart"}
+{"prompt": "Estimate the annual electricity consumed by all the data centers in Europe and state your assumptions.", "tier": "smart"}
+{"prompt": "How many gas stations are there in the United States? Reason from first principles.", "tier": "smart"}
+{"prompt": "A bat and a ball cost 1.10 together and the bat costs 1.00 more than the ball. Explain why the intuitive answer is wrong and derive the correct one.", "tier": "smart"}
+{"prompt": "Three people share a taxi and the driver proposes a fare split that seems fair but is not. Construct such a case and explain the flaw in the reasoning.", "tier": "smart"}
+{"prompt": "Estimate how much it would cost to paint every house in a mid-sized city and justify each assumption.", "tier": "smart"}
+{"prompt": "How would you estimate the number of daily active users of a messaging app with only public information?", "tier": "smart"}
+{"prompt": "Explain the Monty Hall problem and prove why switching doubles your chance of winning.", "tier": "smart"}
+{"prompt": "Write a function that detects a cycle in a directed graph and explain its time and space complexity.", "tier": "smart"}
+{"prompt": "Implement an LRU cache with O(1) get and put and explain why your data structures achieve that.", "tier": "smart"}
+{"prompt": "Write an algorithm to find the median of two sorted arrays in logarithmic time and explain why it works.", "tier": "smart"}
+{"prompt": "Implement Dijkstra's algorithm with a priority queue and explain how it fails with negative edge weights.", "tier": "smart"}
+{"prompt": "Write a thread-safe rate limiter in Python and discuss the race conditions you avoided.", "tier": "smart"}
+{"prompt": "Explain how to implement a trie that supports prefix deletion, and analyze its memory usage.", "tier": "smart"}
+{"prompt": "Write a function that finds the longest increasing subsequence in n log n time and explain the invariant it maintains.", "tier": "smart"}
+{"prompt": "Design and implement a debounce function, then explain the subtle bug that appears when the function is called from multiple components.", "tier": "smart"}
+{"prompt": "Implement a consistent hashing ring with virtual nodes and explain how it reduces data movement when a node joins.", "tier": "smart"}
+{"prompt": "Write a regular expression engine that supports concatenation, alternation and the star operator, and explain how it works.", "tier": "smart"}
+{"prompt": "Explain the difference between optimistic and pessimistic locking and write code showing where each one fails.", "tier": "smart"}
+{"prompt": "Refactor a function with deeply nested conditionals into something testable and explain the trade-offs of each approach.", "tier": "smart"}
+{"prompt": "Design a URL shortener that handles a hundred million new links per day, covering storage, ID generation and cache strategy.", "tier": "smart"}
+{"prompt": "Design a notification system that delivers push, email and SMS with retries, deduplication and per-user preferences.", "tier": "smart"}
+{"prompt": "Design a real-time leaderboard for a game with ten million concurrent players and explain the consistency trade-offs.", "tier": "smart"}
+{"prompt": "Design a distributed job scheduler that guarantees at-least-once execution and explain how you handle a worker dying mid-job.", "tier": "smart"}
+{"prompt": "Design the data model and API for a collaborative document editor with offline support and conflict resolution.", "tier": "smart"}
+{"prompt": "Design a rate limiting service shared by many API servers and compare a token bucket with a sliding window.", "tier": "smart"}
+{"prompt": "Propose an architecture for a video streaming platform that minimizes startup time and buffering across regions.", "tier": "smart"}
+{"prompt": "Design a feature flag system that supports gradual rollouts, targeting rules and instant rollback, and explain how to keep latency low.", "tier": "smart"}
+{"prompt": "Design a search autocomplete service for an e-commerce site and explain how you keep suggestions fresh without slowing queries.", "tier": "smart"}
+{"prompt": "Design an audit log for a banking application that is tamper evident, queryable and scales to billions of entries.", "tier": "smart"}
+{"prompt": "Design a multi-region database setup for a social app and justify your choices on latency versus consistency.", "tier": "smart"}
+{"prompt": "Design a metrics pipeline that ingests a million events per second and supports both dashboards and alerting.", "tier": "smart"}
+{"prompt": "Compare PostgreSQL and MongoDB for an analytics workload with heavy joins and recommend one with reasons.", "tier": "smart"}
+{"prompt": "Compare monoliths and microservices for a team of six engineers building a new product and recommend an approach.", "tier": "smart"}
+{"prompt": "Compare REST, GraphQL and gRPC for a mobile app with unreliable networks and recommend one.", "tier": "smart"}
+{"prompt": "Should a small startup build its own authentication system or use a managed provider? Weigh security, cost and lock-in.", "tier": "smart"}
+{"prompt": "Compare Kafka and RabbitMQ for an order-processing system and explain what each does better.", "tier": "smart"}
+{"prompt": "Discuss the trade-offs between strong consistency and availability in a shopping cart service and recommend a design.", "tier": "smart"}
+{"prompt": "Compare caching at the CDN, application and database layers and explain which invalidation problems each one introduces.", "tier": "smart"}
+{"prompt": "Explain when you would choose a column store over a row store and what you give up by doing so.", "tier": "smart"}
+{"prompt": "Compare Kubernetes with a simple VM deployment for a team with one operations engineer and recommend one.", "tier": "smart"}
+{"prompt": "Weigh the pros and cons of rewriting a legacy system from scratch versus incrementally refactoring it.", "tier": "smart"}
+{"prompt": "Our memory usage grows steadily until the service restarts, but the heap profiler shows nothing obvious. List the most likely causes in order of probability and how to confirm each.", "tier": "smart"}
+{"prompt": "A background job occasionally processes the same message twice even though we use a queue with acknowledgments. Explain the plausible causes and fixes.", "tier": "smart"}
+{"prompt": "Our database CPU spikes every hour on the hour. What would you investigate and in what order?", "tier": "smart"}
+{"prompt": "A test passes locally and fails in CI only about one run in twenty. Describe a systematic approach to finding the cause.", "tier": "smart"}
+{"prompt": "Explain why a query that uses an index can still be slower than a full table scan, with concrete scenarios.", "tier": "smart"}
+{"prompt": "Users report that logging in sometimes redirects them in a loop. List the likely causes across cookies, proxies and session storage.", "tier": "smart"}
+{"prompt": "After moving to a larger instance type, our throughput did not improve. Give the most plausible bottlenecks and how to test them.", "tier": "smart"}
+{"prompt": "Why might a service become slower after adding more replicas behind a load balancer? Give several mechanisms.", "tier": "smart"}
+{"prompt": "We see sporadic 502 errors only during deploys even though we use rolling updates. Explain what could be happening and how to prevent it.", "tier": "smart"}
+{"prompt": "A cron job that has run fine for years started overlapping with itself. Explain the causes and how to make it safe.", "tier": "smart"}
+{"prompt": "Draft a plan for migrating a ten-terabyte database from one cloud provider to another with minimal downtime, including rollback.", "tier": "smart"}
+{"prompt": "Write a threat model for a mobile banking app, identifying the top risks and mitigations.", "tier": "smart"}
+{"prompt": "Create a six-month roadmap for a three-person team building an internal analytics platform, with milestones and risks.", "tier": "smart"}
+{"prompt": "Explain how TLS 1.3 establishes a secure connection, including key exchange and what changed from TLS 1.2.", "tier": "smart"}
+{"prompt": "Analyze the risks of letting an LLM execute database queries on behalf of users and propose safeguards.", "tier": "smart"}
+{"prompt": "Explain the CAP theorem precisely, including common misconceptions, and apply it to a real system of your choice.", "tier": "smart"}
+{"prompt": "Explain how garbage collection differs between generational and reference-counting approaches, with the failure modes of each.", "tier": "smart"}
+{"prompt": "Outline a strategy for reducing a cloud bill by thirty percent without hurting reliability, and rank the actions by effort and impact.", "tier": "smart"}
+{"prompt": "Explain how a database query optimizer chooses a join order and why it sometimes chooses badly.", "tier": "smart"}
+{"prompt": "Critique this architecture: a single Redis instance used for sessions, rate limiting, job queues and caching for a service with a strict availability target.", "tier": "smart"}

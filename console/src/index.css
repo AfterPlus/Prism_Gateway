@@ -1,0 +1,37 @@
+:root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1c2230; background: #f5f6fa; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.2rem; margin: 0; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; }
+h2 small { font-weight: 400; color: #6b7280; margin-left: 8px; }
+
+.app header { display: flex; align-items: center; gap: 20px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e3e6ee; }
+nav { display: flex; gap: 4px; }
+nav button { border: 0; background: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font: inherit; color: #4b5563; }
+nav button.active { background: #eef1ff; color: #3a55e0; font-weight: 600; }
+.providers { margin-left: auto; display: flex; gap: 8px; }
+button.link { border: 0; background: none; color: #6b7280; cursor: pointer; font: inherit; }
+main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+.chart { background: #fff; border: 1px solid #e3e6ee; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e3e6ee; border-radius: 8px; font-size: 0.85rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef0f5; white-space: nowrap; }
+th { color: #6b7280; font-weight: 600; background: #fafbfd; }
+.mono { font-family: ui-monospace, Consolas, monospace; }
+
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.pill.good { background: #e3f6ea; color: #17803d; }
+.pill.bad { background: #fde8e8; color: #b42318; }
+
+.cards { display: flex; flex-wrap: wrap; gap: 16px; }
+.card { background: #fff; border: 1px solid #e3e6ee; border-radius: 8px; padding: 16px 20px; min-width: 180px; }
+.card-label { color: #6b7280; font-size: 0.8rem; }
+.card-value { font-size: 2rem; font-weight: 700; margin: 4px 0; }
+.card-sub { color: #6b7280; font-size: 0.8rem; }
+.note { color: #6b7280; font-size: 0.8rem; margin-top: 16px; }
+.error { color: #b42318; }
+
+.login { max-width: 340px; margin: 12vh auto; display: flex; flex-direction: column; gap: 12px; background: #fff; padding: 28px; border: 1px solid #e3e6ee; border-radius: 10px; }
+.login input { padding: 10px; font: inherit; border: 1px solid #cdd2de; border-radius: 6px; }
+.login button { padding: 10px; border: 0; border-radius: 6px; background: #4f6df5; color: #fff; font: inherit; cursor: pointer; }
+.login button:disabled { opacity: 0.5; cursor: default; }

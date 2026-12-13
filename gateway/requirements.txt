@@ -8,7 +8,7 @@ pgvector>=0.3
 redis>=5.0
 pydantic-settings>=2.4
 fastembed>=0.4
-scikit-learn>=1.5
+scikit-learn==1.9.1  # pinned: app/routing/router.joblib is a pickle trained with this exact version
 numpy
 # dev / test
 pytest
