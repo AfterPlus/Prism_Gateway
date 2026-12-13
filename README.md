@@ -4,7 +4,7 @@ An OpenAI-compatible gateway that sits between applications and LLM providers. E
 
 **Stack:** Python 3.12, FastAPI, SQLAlchemy 2 (async) + Alembic, PostgreSQL 16 + pgvector, Redis 7 (Lua), fastembed, scikit-learn, React + Vite + Recharts, Docker Compose.
 
-**Running it:** there is no public deployment (the assignment does not require one); the whole demo runs locally in a few commands, see [Setup](#1-setup). **Evidence:** every claim below is backed by raw output in [VERIFICATION.md](VERIFICATION.md), and CI builds and tests everything on every push.
+**Running it:** the whole stack runs locally in a few commands, see [Setup](#1-setup); no real LLM API key is needed. **Demo:** a short walkthrough video is in [docs/prism_demo.mp4](docs/prism_demo.mp4). **Evidence:** every claim below is backed by raw output in [VERIFICATION.md](VERIFICATION.md), and CI builds and tests everything on every push.
 
 ---
 
@@ -170,6 +170,6 @@ data/            seed keys, prices, aliases, routing training and eval sets, sam
 scripts/         mock providers, smoke and load tests, verification scripts
 tests/           pytest suite (real Postgres + Redis via testcontainers)
 deploy/          Caddy and production compose files
-GUIDE.md         step-by-step build and hosting guide
+docs/            problem statement, API contract, data model, demo video
 VERIFICATION.md  raw evidence for every claim
 ```

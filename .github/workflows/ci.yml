@@ -126,4 +126,3 @@ jobs:
           assert tier == 'smart', (tier, p)
           print('ok: embedding model and router work offline', tier, round(p, 2))"
 
-  # TODO step 16: push the image to ghcr.io and deploy (GUIDE.md Part B), only if a server is used

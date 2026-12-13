@@ -1,5 +1,5 @@
 # Local dev stack. `docker compose up -d` starts Postgres(pgvector), Redis and both mock providers.
-# The gateway service is added in step 3 of GUIDE.md (uncomment when gateway/Dockerfile works).
+# Run the gateway itself on the host (see README) or build gateway/Dockerfile; deploy/ has the production compose file.
 services:
   postgres:
     image: pgvector/pgvector:pg16
